@@ -42,6 +42,7 @@ label.opt{display:flex;gap:8px;align-items:center;margin:12px 0 0;color:var(--mu
 .item .bar button+button{border-left:1px solid var(--line)}
 .item .n{padding:6px 10px;font-size:.85rem;color:var(--mut)}
 .empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:10px;padding:32px 16px;text-align:center;color:var(--mut)}
+[hidden]{display:none!important}
 .by{text-align:center;margin-top:28px;font-size:.8rem;letter-spacing:.06em;color:var(--mut);opacity:.7}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 footer .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
@@ -60,6 +61,7 @@ footer button.pri{flex:3}
 <main>
   <h1>Scanner de Cupons Fiscais</h1>
   <p class="sub">Fotografe seus cupons fiscais e junte todos em um único PDF.</p>
+  <button class="pri" id="bInst" hidden style="width:100%;margin-bottom:16px">⬇ Instalar app na tela inicial</button>
   <section class="fields">
     <label>Período
       <input id="periodo" type="text" placeholder="Ex.: 01/11/2026 a 30/11/2026" autocomplete="off">
@@ -384,6 +386,10 @@ $("bPdf").onclick=async()=>{
   finally{b.disabled=false}
 };
 
+let instEv=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("bInst").hidden=false});
+$("bInst").onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$("bInst").hidden=true};
+window.addEventListener("appinstalled",()=>{$("bInst").hidden=true});
 render(); restore();
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.addEventListener("error",e=>msg("Erro: "+e.message));
